@@ -194,7 +194,7 @@ static void
 ucl_object_dtor_free(ucl_object_t *obj)
 {
 	if (obj->trash_stack[UCL_TRASH_KEY] != NULL) {
-		UCL_FREE(obj->hh.keylen, obj->trash_stack[UCL_TRASH_KEY]);
+		UCL_FREE(obj->keylen + 1, obj->trash_stack[UCL_TRASH_KEY]);
 	}
 	if (obj->trash_stack[UCL_TRASH_VALUE] != NULL) {
 		UCL_FREE(obj->len, obj->trash_stack[UCL_TRASH_VALUE]);
@@ -504,9 +504,9 @@ ucl_copy_key_trash(const ucl_object_t *obj)
 		if (deconst->trash_stack[UCL_TRASH_KEY] != NULL) {
 			memcpy(deconst->trash_stack[UCL_TRASH_KEY], obj->key, obj->keylen);
 			deconst->trash_stack[UCL_TRASH_KEY][obj->keylen] = '\0';
+			deconst->key = obj->trash_stack[UCL_TRASH_KEY];
+			deconst->flags |= UCL_OBJECT_ALLOCATED_KEY;
 		}
-		deconst->key = obj->trash_stack[UCL_TRASH_KEY];
-		deconst->flags |= UCL_OBJECT_ALLOCATED_KEY;
 	}
 
 	return obj->trash_stack[UCL_TRASH_KEY];
